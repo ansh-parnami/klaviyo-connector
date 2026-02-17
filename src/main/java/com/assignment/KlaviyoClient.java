@@ -12,7 +12,7 @@ import java.io.IOException;
 public class KlaviyoClient {
 
     private final HttpRequestFactory requestFactory;
-
+    private final String BASE_URL="https://a.klaviyo.com/api/events";
 
 
     public KlaviyoClient(KlaviyoConfig configProvider) {
@@ -31,7 +31,7 @@ public class KlaviyoClient {
     }
     void createEvent(EventRequest requestBody){
         System.out.println("sending event to klaviyo");
-        GenericUrl requestUrl=new GenericUrl("https://a.klaviyo.com/api/events");
+        GenericUrl requestUrl=new GenericUrl(BASE_URL);
 
         JsonHttpContent content = new JsonHttpContent(new GsonFactory(), requestBody);
 
@@ -48,13 +48,13 @@ public class KlaviyoClient {
 
     }
 
-    void getEvents(){
-        GenericUrl requestUrl=new GenericUrl("https://a.klaviyo.com/api/events");
-
+    EventsResponse getEvents(){
+        GenericUrl requestUrl=new GenericUrl(BASE_URL);
+        EventsResponse responseBody;
         try {
             HttpRequest request = requestFactory.buildGetRequest(requestUrl);
             HttpResponse response = request.execute();
-            EventsResponse responseBody= response.parseAs(EventsResponse.class);
+             responseBody=response.parseAs(EventsResponse.class);
 
             System.out.println(responseBody);
 
@@ -72,6 +72,7 @@ public class KlaviyoClient {
             throw new RuntimeException(e);
         }
 
+        return responseBody;
     }
 
 }
