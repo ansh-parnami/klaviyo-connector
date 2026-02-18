@@ -15,10 +15,10 @@ public class KlaviyoClient {
     private final String BASE_URL="https://a.klaviyo.com/api/events";
 
 
-    public KlaviyoClient(KlaviyoConfig configProvider) {
+    public KlaviyoClient(KlaviyoConfig configProvider,HttpTransport transport) {
 
         KlaviyoAuthenticator authenticator = new KlaviyoAuthenticator(configProvider);
-        HttpTransport transport = new NetHttpTransport();
+
 
 
         this.requestFactory = transport.createRequestFactory(request -> {

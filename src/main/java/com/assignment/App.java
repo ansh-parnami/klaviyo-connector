@@ -1,6 +1,7 @@
 package com.assignment;
 
 import com.assignment.pojo.*;
+import com.google.api.client.http.javanet.NetHttpTransport;
 
 
 import java.util.HashMap;
@@ -31,7 +32,7 @@ public class App
     public static void main( String[] args )
     {
 
-        KlaviyoClient client = new KlaviyoClient(() -> System.getenv("KLAVIYO_API_KEY"));
+        KlaviyoClient client = new KlaviyoClient(() -> System.getenv("KLAVIYO_API_KEY"),new NetHttpTransport());
 
 
         ProfileLocation location = ProfileLocation.builder()

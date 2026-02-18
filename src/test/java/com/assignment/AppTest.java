@@ -2,6 +2,10 @@ package com.assignment;
 
 import com.assignment.pojo.EventsResponse;
 import com.google.api.client.http.HttpResponseException;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.testing.http.MockHttpTransport;
+import com.google.api.client.testing.http.MockLowLevelHttpResponse;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test; // JUnit 5
 import org.mockito.Mockito;
 
@@ -15,7 +19,7 @@ public class AppTest {
     @Test
     public void testGetEventsDataTypes() throws IOException {
 
-        KlaviyoClient client = new KlaviyoClient(() -> "pk_459bed0b44a5bd4c41012556c1f8906c66");
+        KlaviyoClient client = new KlaviyoClient(() -> "pk_459bed0b44a5bd4c41012556c1f8906c66",new NetHttpTransport());
 
         EventsResponse response = client.getEvents();
         assertNotNull(response.data, "Response data should not be null");
@@ -51,7 +55,7 @@ public class AppTest {
 
     @Test
     public void testApiKeyInCaseOfWrongKey() {
-        KlaviyoClient client = new KlaviyoClient(() -> "wrong");
+        KlaviyoClient client = new KlaviyoClient(() -> "wrong",new NetHttpTransport());
 
         RuntimeException thrown = assertThrows(RuntimeException.class, () -> {
             client.getEvents();
@@ -67,5 +71,27 @@ public class AppTest {
                 "Status code should be 401 or 403, but got: " + statusCode);
     }
 
+    @Test
+    @DisplayName("Null Handling: Should not crash if 'data' field is missing in JSON")
+    void testMissingDataField() {
+
+        String jsonMissingData = "{ \"links\": { \"self\": \"url\" } }";
+
+        MockHttpTransport mockTransport = new MockHttpTransport.Builder()
+                .setLowLevelHttpResponse(new MockLowLevelHttpResponse()
+                        .setStatusCode(200)
+                        .setContent(jsonMissingData))
+                .build();
+
+
+        KlaviyoClient client = new KlaviyoClient(() -> "pk_459bed0b44a5bd4c41012556c1f8906c66", mockTransport);
+
+
+        // If code wasn't null-safe, this would have thrown a NullPointerException
+        assertDoesNotThrow(() -> {
+            EventsResponse response = client.getEvents();
+            assertNull(response.data, "Data should be null because it was missing in JSON");
+        });
+    }
 
 }
